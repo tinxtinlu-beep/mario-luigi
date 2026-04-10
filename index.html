@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Mario vs Luigi ESL Game</title>
+<style>
+body {
+  margin: 0;
+  font-family: Arial;
+  background: linear-gradient(to bottom, #1e3c72, #2a5298);
+  overflow: hidden;
+  color: white;
+}
+
+h1 {
+  text-align: center;
+  margin: 5px;
+}
+
+#game {
+  display: flex;
+  height: 90vh;
+}
+
+.side {
+  width: 50%;
+  padding: 10px;
+  box-sizing: border-box;
+}
+
+#marioSide {
+  background: rgba(255,0,0,0.25);
+  border-right: 3px solid white;
+}
+
+#luigiSide {
+  background: rgba(0,255,0,0.25);
+}
+
+.score {
+  font-size: 22px;
+  font-weight: bold;
+}
+
+.question {
+  font-size: 20px;
+  margin: 15px 0;
+  min-height: 60px;
+}
+
+.answers {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+
+.box {
+  background: white;
+  color: black;
+  padding: 15px;
+  text-align: center;
+  border-radius: 10px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: 0.2s;
+  user-select: none;
+}
+
+.box:active {
+  transform: scale(0.95);
+}
+
+.coin {
+  background: gold !important;
+}
+
+.bomb {
+  background: red !important;
+  color: white !important;
+}
+
+#center {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 10px;
+  text-align: center;
+}
+
+#timer {
+  font-size: 40px;
+  font-weight: bold;
+}
+
+button {
+  padding: 10px 20px;
+  font-size: 16px;
+  margin-top: 5px;
+}
+</style>
+</head>
+<body>
+
+<h1>🍄 Mario vs Luigi ESL Vocabulary Battle 🍄</h1>
+
+<div id="center">
+  <div id="timer">60</div>
+  <button onclick="startGame()">Start Game</button>
+</div>
+
+<div id="game">
+
+  <!-- MARIO -->
+  <div class="side" id="marioSide">
+    <div class="score">🟥 Mario Score: <span id="marioScore">0</span></div>
+    <div class="question" id="marioQuestion"></div>
+    <div class="answers" id="marioAnswers"></div>
+  </div>
+
+  <!-- LUIGI -->
+  <div class="side" id="luigiSide">
+    <div class="score">🟩 Luigi Score: <span id="luigiScore">0</span></div>
+    <div class="question" id="luigiQuestion"></div>
+    <div class="answers" id="luigiAnswers"></div>
+  </div>
+
+</div>
+
+<script>
+// WORD BANK + QUESTIONS
+const questions = [
+ {q:"A person who works in a garage", a:"mechanic"},
+ {q:"A person who builds buildings", a:"builder"},
+ {q:"A person who works on a farm", a:"farmer"},
+ {q:"A person who works in a factory", a:"factory worker"},
+ {q:"A person who works in an office", a:"office worker"},
+ {q:"A person who works in a shop", a:"cashier"},
+ {q:"A person who designs apps or games", a:"computer programmer"},
+ {q:"A person who serves food", a:"waiter"},
+ {q:"A person who studies nature and experiments", a:"scientist"},
+ {q:"A person who plays musical instruments", a:"musician"},
+ {q:"A person who performs in movies", a:"actor"},
+ {q:"A person who creates paintings or art", a:"artist"},
+ {q:"A person who plays sports", a:"athlete"},
+ {q:"A person who works on airplanes", a:"flight attendant"},
+ {q:"A person who takes care of teeth", a:"dentist"},
+ {q:"A person who writes books or stories", a:"writer"},
+ {q:"A person who takes photos", a:"photographer"},
+ {q:"Someone who plays video games", a:"gamer"},
+ {q:"A famous person in movies or media", a:"celebrity"}
+];
+
+const words = [
+"mechanic","builder","engineer","farmer","factory worker","office worker",
+"cashier","computer programmer","waiter","waitress","scientist","farm",
+"factory","office","shop","garage","clinic","musician","actor","artist",
+"athlete","flight attendant","dentist","writer","photographer","gamer","celebrity"
+];
+
+let marioScore = 0;
+let luigiScore = 0;
+let time = 60;
+let timer;
+let countdownSound;
+
+function startGame(){
+  marioScore = 0;
+  luigiScore = 0;
+  time = 60;
+  document.getElementById("marioScore").innerText = 0;
+  document.getElementById("luigiScore").innerText = 0;
+  nextQuestion("mario");
+  nextQuestion("luigi");
+
+  timer = setInterval(updateTimer, 1000);
+}
+
+function updateTimer(){
+  time--;
+  document.getElementById("timer").innerText = time;
+
+  if(time <= 10){
+    playBeep();
+  }
+
+  if(time <= 0){
+    clearInterval(timer);
+    alert("Time's up! Game Over!");
+  }
+}
+
+function nextQuestion(player){
+  let q = questions[Math.floor(Math.random()*questions.length)];
+  let correct = q.a;
+
+  let options = generateOptions(correct);
+
+  document.getElementById(player+"Question").innerText = q.q;
+
+  let boxContainer = document.getElementById(player+"Answers");
+  boxContainer.innerHTML = "";
+
+  options.forEach(opt=>{
+    let div = document.createElement("div");
+    div.className = "box";
+    div.innerText = opt;
+
+    div.ontouchstart = ()=>checkAnswer(div, opt, correct, player);
+    div.onclick = ()=>checkAnswer(div, opt, correct, player);
+
+    boxContainer.appendChild(div);
+  });
+}
+
+function generateOptions(correct){
+  let arr = [correct];
+  while(arr.length < 4){
+    let r = words[Math.floor(Math.random()*words.length)];
+    if(!arr.includes(r)) arr.push(r);
+  }
+  return arr.sort(()=>Math.random()-0.5);
+}
+
+function checkAnswer(el, selected, correct, player){
+  if(selected === correct){
+    el.classList.add("coin");
+    playCoin();
+    if(player==="mario"){
+      marioScore++;
+      document.getElementById("marioScore").innerText = marioScore;
+    } else {
+      luigiScore++;
+      document.getElementById("luigiScore").innerText = luigiScore;
+    }
+  } else {
+    el.classList.add("bomb");
+    playBomb();
+  }
+
+  setTimeout(()=>nextQuestion(player), 600);
+}
+
+// SOUND EFFECTS (Web Audio API)
+function playCoin(){
+  let ctx = new AudioContext();
+  let o = ctx.createOscillator();
+  o.type = "square";
+  o.frequency.value = 1000;
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(), 120);
+}
+
+function playBomb(){
+  let ctx = new AudioContext();
+  let o = ctx.createOscillator();
+  o.type = "sawtooth";
+  o.frequency.value = 80;
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(), 300);
+}
+
+function playBeep(){
+  let ctx = new AudioContext();
+  let o = ctx.createOscillator();
+  o.frequency.value = 600;
+  o.connect(ctx.destination);
+  o.start();
+  setTimeout(()=>o.stop(), 100);
+}
+</script>
+
+</body>
+</html>
